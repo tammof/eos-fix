@@ -374,7 +374,15 @@ def SolutionCard(solution: OptimizationSolution, config: SettingsEOS, data: Opti
                     y_range_name="amt",
                 )
             else:
-                raise ValueError(f"Unexpected column name: {col}")
+                # Unknown suffix: plot as line on primary y-axis
+                r = plot.line(
+                    x="date_time_local",
+                    y=col,
+                    source=source,
+                    legend_label=col,
+                    color=color_palette[color],
+                    line_dash=line_dash,
+                )
 
         else:
             r = None

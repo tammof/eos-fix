@@ -478,6 +478,18 @@ class TestPydanticDateTimeDataFrame:
             result_dt = to_datetime(result.index[i])
             assert compare_datetimes(result_dt, expected_dt).equal
 
+    def test_from_dataframe_timezone_conversion(self):
+        """Ensure from_dataframe converts UTC data to the requested timezone instead of raising."""
+        df = pd.DataFrame(
+            {"value": [100, 200]},
+            index=pd.to_datetime(["2024-12-21", "2024-12-22"]).tz_localize("UTC"),
+        )
+        # Should not raise ValueError on timezone mismatch
+        model = PydanticDateTimeDataFrame.from_dataframe(df, tz="Europe/Berlin")
+        assert model.tz == "Europe/Berlin"
+        result = model.to_dataframe()
+        assert len(result) == 2
+
     def test_add_row(self):
         """Verify that a new row can be inserted with matching columns."""
         model = PydanticDateTimeDataFrame(

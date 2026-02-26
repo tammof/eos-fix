@@ -1136,8 +1136,7 @@ class PydanticDateTimeDataFrame(PydanticBaseModel):
         data_tz = cls._detect_data_tz(df)
 
         if tz is not None:
-            if data_tz and data_tz != tz:
-                raise ValueError(f"Timezone mismatch: tz='{tz}' but data uses '{data_tz}'")
+            # If data uses a different timezone, the normalization below will convert it.
             resolved_tz = tz
         else:
             if data_tz:

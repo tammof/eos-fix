@@ -238,16 +238,20 @@ def Prediction(eos_host: str, eos_port: Union[str, int], data: Optional[dict] = 
         }
         result = requests.get(f"{server}/v1/prediction/dataframe", params=params, timeout=10)
         result.raise_for_status()
-        predictions = PydanticDateTimeDataFrame(**result.json()).to_dataframe()
+        pdt = PydanticDateTimeDataFrame(**result.json())
+        predictions = pdt.to_dataframe()
     except requests.exceptions.HTTPError as err:
         detail = result.json()["detail"]
         return Error(f"Can not retrieve predictions from {server}: {err}, {detail}")
     except Exception as err:
         return Error(f"Can not retrieve predictions from {server}: {err}")
 
-    # Remove time offset from UTC to get naive local time and make bokeh plot in local time
-    date_time_tz = predictions["date_time"].dt.tz
-    predictions["date_time"] = pd.to_datetime(predictions["date_time"]).dt.tz_localize(None)
+    # Convert date_time to naive local time for bokeh plot display
+    date_time_tz = pdt.tz
+    if predictions["date_time"].dt.tz is not None:
+        predictions["date_time"] = predictions["date_time"].dt.tz_convert(date_time_tz).dt.tz_localize(None)
+    else:
+        predictions["date_time"] = pd.to_datetime(predictions["date_time"])
 
     return Grid(
         PVForecast(predictions, config, date_time_tz, dark),
